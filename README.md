@@ -1,0 +1,82 @@
+# ChatPrueba
+
+Chat anónimo de una sala, creado con React, Node.js, Express, Socket.IO y MySQL/MariaDB.
+
+## Ejecutarlo localmente
+
+1. Si vas a crear la base desde cero, ejecuta `backend/sql/esquema.sql` en MariaDB.
+   Si ya tienes la base original, conserva sus datos y ejecuta una sola vez
+   `backend/sql/ajustes_para_backend.sql`.
+2. Si todavía no tienes `backend/.env`, copia `backend/.env.example` a `backend/.env`
+   y completa los datos de tu MariaDB. No reemplaces un `.env` que ya funciona.
+3. En una terminal:
+
+   ```powershell
+   Set-Location backend
+   npm install
+   npm run dev
+   ```
+
+4. En otra terminal:
+
+   ```powershell
+   Set-Location frontend
+   npm install
+   npm run dev
+   ```
+
+El frontend usa `http://localhost:3000` por defecto. Si Vite elige otro puerto,
+actualiza `FRONTEND_URL` en `backend/.env` para que coincida con la dirección
+mostrada por Vite.
+
+## Despliegue gratuito: Render + TiDB Cloud Starter
+
+Esta combinación conserva el protocolo MySQL. TiDB requiere conexión TLS y
+Render debe tener permiso de red para conectarse a la base.
+
+### Base de datos TiDB
+
+1. Crea una instancia **MySQL-compatible TiDB Cloud Starter** y una contraseña.
+2. Ejecuta `backend/sql/esquema.sql` en la instancia.
+3. Guarda el host, el usuario completo (incluido el prefijo que muestra TiDB),
+   el puerto `4000`, el nombre de la base y la contraseña.
+4. En las reglas de red de TiDB, permite los rangos de salida del servicio
+   backend de Render. Evita abrir la base a todas las IP si puedes usar esos rangos.
+
+### Backend en Render
+
+- Tipo: **Web Service**, plan **Free**.
+- Directorio raíz: `backend`.
+- Comando de build: `npm install`.
+- Comando de inicio: `npm start`.
+- Variables:
+  - `DB_HOST`: host que entrega TiDB.
+  - `DB_USER`: usuario TiDB completo, con su prefijo.
+  - `DB_PASSWORD`: contraseña TiDB.
+  - `DB_NAME`: `chat_prueba`.
+  - `DB_PORT`: `4000`.
+  - `DB_SSL`: `true`.
+  - `FRONTEND_URL`: URL pública del Static Site de Render.
+
+Render proporciona `PORT`; no agregues una variable `PORT` manualmente.
+
+### Frontend en Render
+
+- Tipo: **Static Site**, plan gratuito.
+- Directorio raíz: `frontend`.
+- Comando de build: `npm install && npm run build`.
+- Directorio publicado: `dist`.
+- Variable de build `VITE_API_URL`: URL pública del backend, por ejemplo
+  `https://nombre-del-backend.onrender.com`.
+
+Después de publicar el frontend, copia su URL en `FRONTEND_URL` del backend y
+vuelve a desplegarlo.
+
+### Límites del plan gratuito
+
+- Render puede dormir el backend tras 15 minutos sin tráfico entrante; el primer
+  acceso posterior puede tardar cerca de un minuto. Los mensajes WebSocket cuentan
+  como tráfico.
+- El PostgreSQL gratuito de Render vence a los 30 días; por eso esta guía usa TiDB.
+- TiDB Starter tiene cuotas gratuitas mensuales y exige TLS. Si se alcanza la cuota,
+  las conexiones nuevas pueden quedar bloqueadas hasta el siguiente ciclo.

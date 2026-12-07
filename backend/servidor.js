@@ -43,9 +43,14 @@ app.use('/api/mensajes', mensajeRoutes);
 // Puerto del servidor
 const PORT = process.env.PORT || 3000;
 
-// Iniciar servidor
-servidor.listen(PORT, async () => {
-    console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
-
+async function iniciarServidor() {
     await probarConexion();
+    servidor.listen(PORT, '0.0.0.0', () => {
+        console.log(`Servidor ejecutándose en el puerto ${PORT}`);
+    });
+}
+
+iniciarServidor().catch((error) => {
+    console.error('No fue posible iniciar el servidor:', error.message);
+    process.exitCode = 1;
 });
