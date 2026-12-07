@@ -3,6 +3,19 @@
 Chat anónimo con sala general, presencia en línea y mensajes privados, creado con
 React, Node.js, Express, Socket.IO y MySQL/MariaDB.
 
+## Organización del código
+
+- `frontend/src/components/`: formulario, lista de conectados, panel, mensajes y
+  compositor.
+- `frontend/src/hooks/useChatSession.js`: sesión, presencia y eventos Socket.IO.
+- `frontend/src/utils/chat.js`: formato y combinación de mensajes.
+- `backend/sockets/chatSocket.js`: autenticación y ciclo de conexión.
+- `backend/sockets/presencia.js`: usuarios conectados por instancia.
+- `backend/sockets/mensajesSocket.js`: eventos públicos y privados.
+
+La presencia vive en memoria, suficiente para una instancia; al escalar a varias,
+se debe compartir con un adaptador Redis de Socket.IO.
+
 ## Ejecutarlo localmente
 
 1. Si vas a crear la base desde cero, ejecuta `backend/sql/esquema.sql` en MariaDB.
