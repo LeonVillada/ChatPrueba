@@ -59,11 +59,18 @@ function App() {
   const [nombre, setNombre] = useState('')
   const [borrador, setBorrador] = useState('')
   const [mensajes, setMensajes] = useState([])
+  const [mensajesPrivados, setMensajesPrivados] = useState({})
+  const [mensajesPrivadosNoLeidos, setMensajesPrivadosNoLeidos] = useState({})
+  const [usuariosEnLinea, setUsuariosEnLinea] = useState([])
+  const [conversacionPrivada, setConversacionPrivada] = useState(null)
   const [cargandoHistorial, setCargandoHistorial] = useState(true)
+  const [cargandoConversacionPrivada, setCargandoConversacionPrivada] =
+    useState(false)
   const [errorIngreso, setErrorIngreso] = useState('')
   const [errorChat, setErrorChat] = useState('')
   const [ingresando, setIngresando] = useState(false)
   const socketRef = useRef(null)
+  const conversacionPrivadaRef = useRef(null)
   const finalConversacionRef = useRef(null)
 
   useEffect(() => {
@@ -108,6 +115,40 @@ function App() {
       }
     })
 
+    socket.on('usuarios:conectados', (usuarios) => {
+      if (activo) {
+        setUsuariosEnLinea(usuarios)
+      }
+    })
+
+    socket.on('mensaje:privado:nuevo', (mensaje) => {
+      if (!activo) {
+        return
+      }
+
+      const otroUsuarioId =
+        Number(mensaje.usuario_id) === Number(usuario.id)
+          ? Number(mensaje.destinatario_id)
+          : Number(mensaje.usuario_id)
+
+      setMensajesPrivados((actuales) => ({
+        ...actuales,
+        [otroUsuarioId]: combinarMensajes(
+          actuales[otroUsuarioId] || [],
+          [mensaje],
+        ),
+      }))
+
+      if (
+        Number(conversacionPrivadaRef.current?.id) !== otroUsuarioId
+      ) {
+        setMensajesPrivadosNoLeidos((actuales) => ({
+          ...actuales,
+          [otroUsuarioId]: (actuales[otroUsuarioId] || 0) + 1,
+        }))
+      }
+    })
+
     async function cargarHistorial() {
       try {
         const respuesta = await fetch(`${API_URL}/api/mensajes/historial`)
@@ -147,7 +188,11 @@ function App() {
 
   useEffect(() => {
     finalConversacionRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [mensajes])
+  }, [
+    mensajes,
+    mensajesPrivados,
+    conversacionPrivada,
+  ])
 
   async function ingresar(evento) {
     evento.preventDefault()
@@ -184,6 +229,83 @@ function App() {
     }
   }
 
+  function mostrarSalaGeneral() {
+    conversacionPrivadaRef.current = null
+    setConversacionPrivada(null)
+    setCargandoConversacionPrivada(false)
+    setErrorChat('')
+  }
+
+  function abrirConversacionPrivada(destinatario) {
+    const socket = socketRef.current
+
+    if (!socket || !socket.connected) {
+      setErrorChat('Espera a que el chat se conecte para abrir un privado.')
+      return
+    }
+
+    conversacionPrivadaRef.current = destinatario
+    setConversacionPrivada(destinatario)
+    setCargandoConversacionPrivada(true)
+    setErrorChat('')
+
+    socket.emit(
+      'mensaje:privado:historial',
+      { destinatarioId: destinatario.id },
+      (resultado) => {
+        if (!resultado || !resultado.ok) {
+          if (
+            Number(conversacionPrivadaRef.current?.id) ===
+            Number(destinatario.id)
+          ) {
+            setErrorChat(
+              resultado?.mensaje ||
+                'No fue posible cargar la conversación privada.',
+            )
+            setCargandoConversacionPrivada(false)
+          }
+          return
+        }
+
+        setMensajesPrivados((actuales) => ({
+          ...actuales,
+          [destinatario.id]: combinarMensajes(
+            actuales[destinatario.id] || [],
+            resultado.mensajes || [],
+          ),
+        }))
+        setMensajesPrivadosNoLeidos((actuales) => ({
+          ...actuales,
+          [destinatario.id]: 0,
+        }))
+
+        if (
+          Number(conversacionPrivadaRef.current?.id) ===
+          Number(destinatario.id)
+        ) {
+          setCargandoConversacionPrivada(false)
+        }
+      },
+    )
+  }
+
+  function salirDelChat() {
+    socketRef.current?.disconnect()
+    socketRef.current = null
+    conversacionPrivadaRef.current = null
+    localStorage.removeItem(SESSION_KEY)
+    setUsuario(null)
+    setEstadoConexion('disconnected')
+    setBorrador('')
+    setMensajes([])
+    setMensajesPrivados({})
+    setMensajesPrivadosNoLeidos({})
+    setUsuariosEnLinea([])
+    setConversacionPrivada(null)
+    setCargandoHistorial(true)
+    setErrorChat('')
+  }
+
   function enviarMensaje(evento) {
     evento.preventDefault()
     setErrorChat('')
@@ -195,10 +317,17 @@ function App() {
       return
     }
 
-    socket.emit('mensaje:enviar', { contenido }, (resultado) => {
+    const eventoSocket = conversacionPrivada
+      ? 'mensaje:privado:enviar'
+      : 'mensaje:enviar'
+    const datosSocket = conversacionPrivada
+      ? { contenido, destinatarioId: conversacionPrivada.id }
+      : { contenido }
+
+    socket.emit(eventoSocket, datosSocket, (resultado) => {
       if (!resultado || !resultado.ok) {
         setErrorChat(
-          (resultado && resultado.mensaje) || 'No fue posible enviar el mensaje.',
+          resultado?.mensaje || 'No fue posible enviar el mensaje.',
         )
         return
       }
@@ -208,6 +337,12 @@ function App() {
   }
 
   const conectado = estadoConexion === 'connected'
+  const otrosUsuariosEnLinea = usuariosEnLinea.filter(
+    (conectadoUsuario) => Number(conectadoUsuario.id) !== Number(usuario?.id),
+  )
+  const mensajesConversacion = conversacionPrivada
+    ? mensajesPrivados[conversacionPrivada.id] || []
+    : mensajes
 
   return (
     <div className="app-shell">
@@ -238,6 +373,77 @@ function App() {
             <span aria-hidden="true">01</span>
             <p>No necesitas correo ni contraseña. Elige un nombre y listo.</p>
           </div>
+          {usuario && (
+            <section className="online-panel" aria-label="Usuarios conectados">
+              <header className="online-panel-heading">
+                <h2>Conectados ahora</h2>
+                <span>{usuariosEnLinea.length}</span>
+              </header>
+              <button
+                aria-pressed={!conversacionPrivada}
+                className={`contact-item general-contact ${
+                  !conversacionPrivada ? 'is-selected' : ''
+                }`}
+                onClick={mostrarSalaGeneral}
+                type="button"
+              >
+                <span className="contact-avatar general-avatar">#</span>
+                <span className="contact-details">
+                  <strong>Sala general</strong>
+                  <span>Hablar con todos</span>
+                </span>
+              </button>
+              <div className="online-user-self">
+                <span className="contact-avatar">
+                  {obtenerIniciales(usuario.nombre)}
+                </span>
+                <span className="contact-details">
+                  <strong>{usuario.nombre} (tú)</strong>
+                  <span>En línea</span>
+                </span>
+                <span className="online-dot" aria-label="En línea" />
+              </div>
+              {otrosUsuariosEnLinea.length === 0 ? (
+                <p className="no-contacts">
+                  Cuando alguien más se conecte, podrás escribirle en privado.
+                </p>
+              ) : (
+                <div className="contact-list">
+                  {otrosUsuariosEnLinea.map((contacto) => (
+                    <button
+                      aria-pressed={
+                        Number(conversacionPrivada?.id) ===
+                        Number(contacto.id)
+                      }
+                      className={`contact-item ${
+                        Number(conversacionPrivada?.id) ===
+                        Number(contacto.id)
+                          ? 'is-selected'
+                          : ''
+                      }`}
+                      key={contacto.id}
+                      onClick={() => abrirConversacionPrivada(contacto)}
+                      type="button"
+                    >
+                      <span className="contact-avatar">
+                        {obtenerIniciales(contacto.nombre)}
+                      </span>
+                      <span className="contact-details">
+                        <strong>{contacto.nombre}</strong>
+                        <span>En línea · mensaje privado</span>
+                      </span>
+                      {(mensajesPrivadosNoLeidos[contacto.id] || 0) > 0 && (
+                        <span className="unread-badge">
+                          {mensajesPrivadosNoLeidos[contacto.id]}
+                        </span>
+                      )}
+                      <span className="online-dot" aria-label="En línea" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
         </section>
 
         {!usuario ? (
@@ -276,12 +482,25 @@ function App() {
             </p>
           </section>
         ) : (
-          <section className="chat-panel" aria-label="Chat general">
+          <section
+            className="chat-panel"
+            aria-label={
+              conversacionPrivada ? 'Conversación privada' : 'Chat general'
+            }
+          >
             <header className="chat-header">
               <div className="room-icon" aria-hidden="true">#</div>
               <div className="room-heading">
-                <h2>Sala general</h2>
-                <p>Una conversación para todos</p>
+                <h2>
+                  {conversacionPrivada
+                    ? conversacionPrivada.nombre
+                    : 'Sala general'}
+                </h2>
+                <p>
+                  {conversacionPrivada
+                    ? 'Conversación privada'
+                    : 'Una conversación para todos'}
+                </p>
               </div>
               <div
                 className={`connection-status ${conectado ? 'is-connected' : ''}`}
@@ -294,27 +513,53 @@ function App() {
                     ? 'Conectando'
                     : 'Desconectado'}
               </div>
+              <button
+                className="logout-button"
+                onClick={salirDelChat}
+                type="button"
+              >
+                Salir
+              </button>
             </header>
 
             <div className="message-list" aria-live="polite" role="log">
               <div className="conversation-note">
-                <span>MENSAJES RECIENTES</span>
-                <p>Se muestran hasta los últimos 50 mensajes.</p>
+                <span>
+                  {conversacionPrivada
+                    ? 'MENSAJES PRIVADOS'
+                    : 'MENSAJES RECIENTES'}
+                </span>
+                <p>
+                  {conversacionPrivada
+                    ? 'Estos mensajes no aparecen en la sala general.'
+                    : 'Se muestran hasta los últimos 50 mensajes.'}
+                </p>
               </div>
 
-              {cargandoHistorial && mensajes.length === 0 && (
-                <p className="empty-state">Cargando la conversación…</p>
+              {(conversacionPrivada
+                ? cargandoConversacionPrivada
+                : cargandoHistorial) &&
+                mensajesConversacion.length === 0 && (
+                  <p className="empty-state">Cargando la conversación…</p>
               )}
 
-              {!cargandoHistorial && mensajes.length === 0 && (
+              {!(conversacionPrivada
+                ? cargandoConversacionPrivada
+                : cargandoHistorial) &&
+                mensajesConversacion.length === 0 && (
                 <div className="empty-state">
                   <span className="empty-icon" aria-hidden="true">✳</span>
-                  <p>Aún no hay mensajes. Puedes iniciar la conversación.</p>
+                  <p>
+                    {conversacionPrivada
+                      ? 'Aún no hay mensajes. Puedes saludar primero.'
+                      : 'Aún no hay mensajes. Puedes iniciar la conversación.'}
+                  </p>
                 </div>
               )}
 
-              {mensajes.map((mensaje) => {
-                const propio = mensaje.usuario_id === usuario.id
+              {mensajesConversacion.map((mensaje) => {
+                const propio =
+                  Number(mensaje.usuario_id) === Number(usuario.id)
 
                 return (
                   <article
@@ -352,7 +597,11 @@ function App() {
                 maxLength={1000}
                 onChange={(evento) => setBorrador(evento.target.value)}
                 placeholder={
-                  conectado ? 'Escribe tu mensaje…' : 'Conectando con la sala…'
+                  !conectado
+                    ? 'Conectando con la sala…'
+                    : conversacionPrivada
+                      ? `Mensaje privado para ${conversacionPrivada.nombre}…`
+                      : 'Escribe un mensaje…'
                 }
                 value={borrador}
                 disabled={!conectado}
@@ -377,7 +626,11 @@ function App() {
               <span>
                 Conversando como <strong>{usuario.nombre}</strong>
               </span>
-              <span>Respeto y buena onda.</span>
+              <span>
+                {conversacionPrivada
+                  ? 'Mensaje solo para esta persona.'
+                  : 'Respeto y buena onda.'}
+              </span>
             </footer>
           </section>
         )}

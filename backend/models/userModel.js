@@ -13,6 +13,15 @@ class UserModel {
         return resultado[0] || null;
     }
 
+    static async buscarPorId(id) {
+        const [resultado] = await pool.query(
+            'SELECT id, nombre FROM usuarios WHERE id = ? LIMIT 1',
+            [id]
+        );
+
+        return resultado[0] || null;
+    }
+
     // Registrar un nuevo usuario
     static async crear(nombre, sessionId) {
         const [resultado] = await pool.query(

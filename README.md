@@ -1,15 +1,19 @@
 # ChatPrueba
 
-Chat anónimo de una sala, creado con React, Node.js, Express, Socket.IO y MySQL/MariaDB.
+Chat anónimo con sala general, presencia en línea y mensajes privados, creado con
+React, Node.js, Express, Socket.IO y MySQL/MariaDB.
 
 ## Ejecutarlo localmente
 
 1. Si vas a crear la base desde cero, ejecuta `backend/sql/esquema.sql` en MariaDB.
    Si ya tienes la base original, conserva sus datos y ejecuta una sola vez
    `backend/sql/ajustes_para_backend.sql`.
-2. Si todavía no tienes `backend/.env`, copia `backend/.env.example` a `backend/.env`
+2. Si la base ya existía, ejecuta una sola vez
+   `backend/sql/agregar_mensajes_privados.sql` antes de iniciar la nueva versión.
+   El esquema limpio ya incluye este cambio.
+3. Si todavía no tienes `backend/.env`, copia `backend/.env.example` a `backend/.env`
    y completa los datos de tu MariaDB. No reemplaces un `.env` que ya funciona.
-3. En una terminal:
+4. En una terminal:
 
    ```powershell
    Set-Location backend
@@ -17,7 +21,7 @@ Chat anónimo de una sala, creado con React, Node.js, Express, Socket.IO y MySQL
    npm run dev
    ```
 
-4. En otra terminal:
+5. En otra terminal:
 
    ```powershell
    Set-Location frontend
@@ -38,10 +42,18 @@ Render debe tener permiso de red para conectarse a la base.
 
 1. Crea una instancia **MySQL-compatible TiDB Cloud Starter** y una contraseña.
 2. Ejecuta `backend/sql/esquema.sql` en la instancia.
-3. Guarda el host, el usuario completo (incluido el prefijo que muestra TiDB),
+3. Si la base `chat_prueba` ya estaba creada, ejecuta una sola vez
+   `backend/sql/agregar_mensajes_privados.sql` antes de desplegar el backend.
+   Conserva los mensajes públicos existentes.
+4. Guarda el host, el usuario completo (incluido el prefijo que muestra TiDB),
    el puerto `4000`, el nombre de la base y la contraseña.
-4. En las reglas de red de TiDB, permite los rangos de salida del servicio
+5. En las reglas de red de TiDB, permite los rangos de salida del servicio
    backend de Render. Evita abrir la base a todas las IP si puedes usar esos rangos.
+
+Los mensajes privados se guardan en la base de datos, solo se entregan a los dos
+participantes y no aparecen en el historial público. La presencia se mantiene en
+memoria en una instancia; para escalar a varias instancias, añade el adaptador
+Redis de Socket.IO y presencia compartida.
 
 ### Backend en Render
 
