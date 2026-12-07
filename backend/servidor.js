@@ -15,15 +15,20 @@ const configurarChatSocket = require('./sockets/chatSocket');
 // Crear aplicación Express
 const app = express();
 const servidor = http.createServer(app);
-const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://chatprueba-frontend.onrender.com',
+    process.env.FRONTEND_URL
+].filter(Boolean);
+const corsOptions = {
+    origin: allowedOrigins
+};
 const io = new Server(servidor, {
-    cors: {
-        origin: frontendUrl
-    }
+    cors: corsOptions
 });
 
 // Configuraciones generales
-app.use(cors({ origin: frontendUrl }));
+app.use(cors(corsOptions));
 app.use(express.json());
 
 configurarChatSocket(io);

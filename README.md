@@ -56,7 +56,8 @@ Render debe tener permiso de red para conectarse a la base.
   - `DB_NAME`: `chat_prueba`.
   - `DB_PORT`: `4000`.
   - `DB_SSL`: `true`.
-  - `FRONTEND_URL`: URL pública del Static Site de Render.
+  - `FRONTEND_URL`: opcional; agrega otro origen permitido si el frontend usa
+    un dominio distinto al Static Site indicado abajo.
 
 Render proporciona `PORT`; no agregues una variable `PORT` manualmente.
 
@@ -69,8 +70,9 @@ Render proporciona `PORT`; no agregues una variable `PORT` manualmente.
 - Variable de build `VITE_API_URL`: URL pública del backend, por ejemplo
   `https://nombre-del-backend.onrender.com`.
 
-Después de publicar el frontend, copia su URL en `FRONTEND_URL` del backend y
-vuelve a desplegarlo.
+El backend permite el origen del Static Site indicado en este proyecto y
+`http://localhost:5173`. Si usas otro dominio para el frontend, agrega su URL
+en `FRONTEND_URL` del backend y vuelve a desplegarlo.
 
 ### Límites del plan gratuito
 
