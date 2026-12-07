@@ -1,109 +1,232 @@
 # ChatPrueba
 
-Chat anónimo con sala general, presencia en línea y mensajes privados, creado con
-React, Node.js, Express, Socket.IO y MySQL/MariaDB.
+Chat anónimo en tiempo real con sala general, usuarios conectados y conversaciones privadas. Está construido con React, Node.js, Express, Socket.IO y una base de datos compatible con MySQL.
 
-## Organización del código
+## Funcionalidades
 
-- `frontend/src/components/`: formulario, lista de conectados, panel, mensajes y
-  compositor.
-- `frontend/src/hooks/useChatSession.js`: sesión, presencia y eventos Socket.IO.
-- `frontend/src/utils/chat.js`: formato y combinación de mensajes.
-- `backend/sockets/chatSocket.js`: autenticación y ciclo de conexión.
-- `backend/sockets/presencia.js`: usuarios conectados por instancia.
-- `backend/sockets/mensajesSocket.js`: eventos públicos y privados.
+- Ingreso con un nombre, sin correo ni contraseña.
+- Sala general con historial de los últimos 50 mensajes.
+- Conversaciones privadas entre usuarios conectados.
+- Persistencia de mensajes y usuarios de sesión en la base de datos.
+- Interfaz adaptable a escritorio y móvil.
 
-La presencia vive en memoria, suficiente para una instancia; al escalar a varias,
-se debe compartir con un adaptador Redis de Socket.IO.
+## Tecnologías y requisitos
 
-## Ejecutarlo localmente
+- Node.js 20.19 o superior, o 22.12 o superior; npm.
+- MySQL/MariaDB local para desarrollo. En producción, el proyecto se configuró para TiDB Cloud Starter.
+- Frontend: React 19 y Vite 8.
+- Backend: Node.js, Express 5, Socket.IO y `mysql2`.
 
-1. Si vas a crear la base desde cero, ejecuta `backend/sql/esquema.sql` en MariaDB.
-   Si ya tienes la base original, conserva sus datos y ejecuta una sola vez
-   `backend/sql/ajustes_para_backend.sql`.
-2. Si la base ya existía, ejecuta una sola vez
-   `backend/sql/agregar_mensajes_privados.sql` antes de iniciar la nueva versión.
-   El esquema limpio ya incluye este cambio.
-3. Si todavía no tienes `backend/.env`, copia `backend/.env.example` a `backend/.env`
-   y completa los datos de tu MariaDB. No reemplaces un `.env` que ya funciona.
-4. En una terminal:
+## Estructura del proyecto
 
-   ```powershell
-   Set-Location backend
-   npm install
-   npm run dev
-   ```
+```text
+ChatPrueba/
+├── .gitignore                      # Excluye dependencias, builds y secretos locales
+├── backend/
+│   ├── config/
+│   │   └── database.js             # Pool MySQL y conexión inicial
+│   ├── controllers/                # Lógica HTTP de usuarios y mensajes
+│   ├── models/                     # Consultas SQL
+│   ├── routes/                     # Rutas REST
+│   ├── sockets/
+│   │   ├── chatSocket.js            # Autenticación y ciclo de conexión
+│   │   ├── mensajesSocket.js        # Eventos de mensajes públicos/privados
+│   │   ├── presencia.js             # Usuarios conectados por instancia
+│   │   └── salas.js                 # Identificadores de salas
+│   ├── sql/                        # Esquema inicial y migraciones
+│   ├── .gitignore
+│   ├── .env.example                # Plantilla de configuración local
+│   ├── package.json
+│   ├── package-lock.json
+│   └── servidor.js                 # Express, Socket.IO y arranque
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatPanel.jsx/.css
+│   │   │   ├── JoinForm.jsx/.css
+│   │   │   ├── MessageComposer.jsx/.css
+│   │   │   ├── MessageList.jsx/.css
+│   │   │   └── OnlineUsersPanel.jsx/.css
+│   │   ├── hooks/useChatSession.js # Estado de sesión y conexión en tiempo real
+│   │   ├── utils/chat.js           # Utilidades de mensajes
+│   │   ├── App.jsx                 # Composición de la página
+│   │   ├── App.css                 # Estilos del layout principal
+│   │   ├── index.css               # Estilos globales
+│   │   └── main.jsx                # Punto de entrada de React
+│   ├── .env.example                # URL local del backend
+│   ├── .oxlintrc.json              # Configuración del linter
+│   ├── index.html                  # Documento HTML de Vite
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+└── README.md
+```
 
-5. En otra terminal:
+Los archivos `.env`, `node_modules/` y `dist/` son locales o generados; están excluidos de Git. No subas credenciales ni reemplaces un `.env` que ya funciona.
 
-   ```powershell
-   Set-Location frontend
-   npm install
-   npm run dev
-   ```
+## Puesta en marcha local
 
-El frontend usa `http://localhost:3000` por defecto. Si Vite elige otro puerto,
-actualiza `FRONTEND_URL` en `backend/.env` para que coincida con la dirección
-mostrada por Vite.
+### 1. Obtener el proyecto
 
-## Despliegue gratuito: Render + TiDB Cloud Starter
+```powershell
+git clone https://github.com/LeonVillada/ChatPrueba.git
+Set-Location ChatPrueba
+```
 
-Esta combinación conserva el protocolo MySQL. TiDB requiere conexión TLS y
-Render debe tener permiso de red para conectarse a la base.
+Si ya tienes el repositorio, actualízalo con `git pull`.
 
-### Base de datos TiDB
+### 2. Preparar la base de datos
 
-1. Crea una instancia **MySQL-compatible TiDB Cloud Starter** y una contraseña.
-2. Ejecuta `backend/sql/esquema.sql` en la instancia.
-3. Si la base `chat_prueba` ya estaba creada, ejecuta una sola vez
-   `backend/sql/agregar_mensajes_privados.sql` antes de desplegar el backend.
-   Conserva los mensajes públicos existentes.
-4. Guarda el host, el usuario completo (incluido el prefijo que muestra TiDB),
-   el puerto `4000`, el nombre de la base y la contraseña.
-5. En las reglas de red de TiDB, permite los rangos de salida del servicio
-   backend de Render. Evita abrir la base a todas las IP si puedes usar esos rangos.
+Usa un servidor MySQL/MariaDB local y un cliente SQL, como MySQL Workbench. Abre y ejecuta `backend/sql/esquema.sql`. Este archivo crea la base `chat_prueba` y las tablas con soporte para mensajes privados.
 
-Los mensajes privados se guardan en la base de datos, solo se entregan a los dos
-participantes y no aparecen en el historial público. La presencia se mantiene en
-memoria en una instancia; para escalar a varias instancias, añade el adaptador
-Redis de Socket.IO y presencia compartida.
+Si vas a actualizar una base antigua, primero haz una copia de seguridad. Ejecuta una sola vez `backend/sql/ajustes_para_backend.sql` y luego `backend/sql/agregar_mensajes_privados.sql`. No ejecutes estas migraciones sobre una base que ya tenga el esquema actual: las columnas e índices ya están incluidos en `esquema.sql`.
 
-### Backend en Render
+### 3. Configurar el backend
 
-- Tipo: **Web Service**, plan **Free**.
-- Directorio raíz: `backend`.
-- Comando de build: `npm install`.
-- Comando de inicio: `npm start`.
-- Variables:
-  - `DB_HOST`: host que entrega TiDB.
-  - `DB_USER`: usuario TiDB completo, con su prefijo.
-  - `DB_PASSWORD`: contraseña TiDB.
-  - `DB_NAME`: `chat_prueba`.
-  - `DB_PORT`: `4000`.
-  - `DB_SSL`: `true`.
-  - `FRONTEND_URL`: opcional; agrega otro origen permitido si el frontend usa
-    un dominio distinto al Static Site indicado abajo.
+Desde la raíz del proyecto, crea el archivo solo si todavía no existe:
 
-Render proporciona `PORT`; no agregues una variable `PORT` manualmente.
+```powershell
+if (-not (Test-Path backend\.env)) {
+  Copy-Item backend\.env.example backend\.env
+}
+```
 
-### Frontend en Render
+Edita `backend/.env` con los datos de tu base de datos:
 
-- Tipo: **Static Site**, plan gratuito.
-- Directorio raíz: `frontend`.
-- Comando de build: `npm install && npm run build`.
-- Directorio publicado: `dist`.
-- Variable de build `VITE_API_URL`: URL pública del backend, por ejemplo
-  `https://nombre-del-backend.onrender.com`.
+| Variable | Uso | Valor local típico |
+| --- | --- | --- |
+| `PORT` | Puerto del backend | `3000` |
+| `DB_HOST` | Host de MySQL/MariaDB | `localhost` |
+| `DB_USER` | Usuario de la base | `root` |
+| `DB_PASSWORD` | Contraseña de la base | La de tu instalación |
+| `DB_NAME` | Nombre de la base | `chat_prueba` |
+| `DB_PORT` | Puerto de MySQL/MariaDB | `3306` |
+| `DB_SSL` | Activar TLS para la base | `false` localmente |
+| `FRONTEND_URL` | Origen adicional permitido por CORS | `http://localhost:5173` |
 
-El backend permite el origen del Static Site indicado en este proyecto y
-`http://localhost:5173`. Si usas otro dominio para el frontend, agrega su URL
-en `FRONTEND_URL` del backend y vuelve a desplegarlo.
+### 4. Configurar y ejecutar el backend
 
-### Límites del plan gratuito
+En una terminal:
 
-- Render puede dormir el backend tras 15 minutos sin tráfico entrante; el primer
-  acceso posterior puede tardar cerca de un minuto. Los mensajes WebSocket cuentan
-  como tráfico.
-- El PostgreSQL gratuito de Render vence a los 30 días; por eso esta guía usa TiDB.
-- TiDB Starter tiene cuotas gratuitas mensuales y exige TLS. Si se alcanza la cuota,
-  las conexiones nuevas pueden quedar bloqueadas hasta el siguiente ciclo.
+```powershell
+Set-Location backend
+npm install
+npm run dev
+```
+
+El servidor verifica la conexión a la base antes de escuchar en el puerto configurado.
+
+### 5. Configurar y ejecutar el frontend
+
+En otra terminal, desde la raíz, crea la configuración solo si todavía no existe:
+
+```powershell
+if (-not (Test-Path frontend\.env)) {
+  Copy-Item frontend\.env.example frontend\.env
+}
+Set-Location frontend
+npm install
+npm run dev
+```
+
+`frontend/.env` contiene `VITE_API_URL=http://localhost:3000`. Abre la dirección local que indique Vite, normalmente `http://localhost:5173`. Si Vite selecciona otro puerto, actualiza `FRONTEND_URL` en `backend/.env` y reinicia el backend.
+
+## Verificación y endpoints
+
+Con el backend y la base activos:
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/` | Estado básico del servidor |
+| `POST` | `/api/usuarios/ingresar` | Crea una sesión; recibe `{"nombre":"Ana"}` |
+| `GET` | `/api/mensajes/historial` | Devuelve los últimos 50 mensajes públicos |
+| `DELETE` | `/api/usuarios/eliminar` | Ruta disponible que recibe `{"sessionId":"..."}`; el botón Salir de la interfaz no la utiliza |
+
+La ruta `DELETE` puede no eliminar usuarios que ya tengan mensajes asociados, debido a las relaciones de la base de datos. No se usa para salir del chat ni para limpiar el historial.
+
+Ejemplo PowerShell para comprobar el ingreso:
+
+```powershell
+Invoke-RestMethod `
+  -Uri http://localhost:3000/api/usuarios/ingresar `
+  -Method Post `
+  -ContentType 'application/json' `
+  -Body '{"nombre":"Prueba"}'
+```
+
+Para validar la experiencia completa, abre el frontend en dos ventanas o navegadores, ingresa con nombres distintos, comprueba la presencia, envía un mensaje público, abre una conversación privada y prueba el botón Salir.
+
+### Eventos Socket.IO
+
+- El cliente se autentica al conectar enviando `sessionId`.
+- El cliente emite `mensaje:enviar`, `mensaje:privado:historial` y `mensaje:privado:enviar`.
+- El servidor emite `usuarios:conectados`, `mensaje:nuevo` y `mensaje:privado:nuevo`.
+
+## Comprobaciones antes de publicar cambios
+
+Desde la raíz:
+
+```powershell
+npm --prefix frontend run lint
+npm --prefix frontend run build
+node --check backend\servidor.js
+node --check backend\sockets\chatSocket.js
+node --check backend\sockets\mensajesSocket.js
+node --check backend\sockets\presencia.js
+git diff --check
+```
+
+El backend no define actualmente un script `npm test`; valida el flujo del chat en dos sesiones antes de una entrega.
+
+## Despliegue: Render y TiDB Cloud Starter
+
+### 1. Base de datos TiDB
+
+1. Crea una instancia MySQL-compatible TiDB Cloud Starter.
+2. Ejecuta `backend/sql/esquema.sql` en la instancia nueva. Si la base ya existía, aplica únicamente las migraciones que le falten, en el orden indicado en la sección de base de datos.
+3. Anota el host, el usuario completo que entrega TiDB, la contraseña, la base y el puerto `4000`.
+4. Configura las reglas de red para permitir las conexiones salientes del backend en Render. Evita permitir todas las IP si puedes restringir los rangos.
+
+TiDB requiere conexión TLS. Los mensajes privados se guardan en la base y no forman parte del historial público.
+
+### 2. Backend en Render
+
+Crea un **Web Service** con:
+
+- Root Directory: `backend`
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Variables: `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME=chat_prueba`, `DB_PORT=4000`, `DB_SSL=true`.
+- `FRONTEND_URL`: agrega el origen del frontend si no es el dominio predeterminado configurado por el proyecto.
+
+Render proporciona `PORT`; no lo configures manualmente.
+
+### 3. Frontend en Render
+
+Crea un **Static Site** con:
+
+- Root Directory: `frontend`
+- Build Command: `npm install && npm run build`
+- Publish Directory: `dist`
+- Build variable `VITE_API_URL`: URL pública del backend, por ejemplo `https://nombre-del-backend.onrender.com`.
+
+Si cambias el dominio del frontend, añade su URL exacta a `FRONTEND_URL` del backend y vuelve a desplegarlo. Verifica la web con dos sesiones después de que ambos servicios terminen el despliegue.
+
+### 4. Publicar una actualización
+
+Después de validar los cambios localmente:
+
+```powershell
+git status
+git add -A
+git commit -m "Describe el cambio"
+git push origin main
+```
+
+Render despliega automáticamente cuando el servicio tiene habilitado el despliegue desde `main`. Comprueba el resultado en los eventos/logs de ambos servicios y luego prueba la URL pública.
+
+## Notas operativas
+
+- El plan gratuito de Render puede suspender el backend tras un periodo sin tráfico; la primera conexión puede tardar en responder.
+- La presencia se guarda en memoria y corresponde a una sola instancia. Para escalar horizontalmente, configura el adaptador Redis de Socket.IO y comparte la presencia.
+- El botón Salir desconecta el socket y limpia la sesión del navegador; no elimina el historial de mensajes.
