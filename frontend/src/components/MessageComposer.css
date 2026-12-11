@@ -3,15 +3,15 @@
   align-items: center;
   gap: 9px;
   padding: 13px 17px;
-  border-top: 1px solid #edf0ec;
+  border-top: 1px solid var(--color-line);
 }
 
 .composer input {
   height: 43px;
   padding: 0 13px;
   border-radius: 8px;
-  background: #fafbf9;
-  font-size: 12px;
+  background: var(--color-surface-soft);
+  font-size: 14px;
 }
 
 .composer input::placeholder {
@@ -20,7 +20,7 @@
 
 .composer input:focus {
   border-color: #6b9785;
-  box-shadow: 0 0 0 3px rgb(70 119 97 / 12%);
+  box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
 .composer input:disabled {
@@ -35,13 +35,13 @@
   place-items: center;
   border: 0;
   border-radius: 9px;
-  background: #205b47;
-  color: #fff;
+  background: var(--color-brand);
+  color: var(--color-surface);
   transition: background 160ms ease, opacity 160ms ease;
 }
 
 .send-button:hover:not(:disabled) {
-  background: #174b39;
+  background: var(--color-brand-strong);
 }
 
 .send-button:disabled {

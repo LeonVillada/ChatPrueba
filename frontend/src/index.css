@@ -1,9 +1,27 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
+  --color-canvas: #f3f5f0;
+  --color-ink: #1c2925;
+  --color-text: #405148;
+  --color-muted: #718079;
+  --color-subtle: #929c95;
+  --color-line: #e0e6df;
+  --color-surface: #fff;
+  --color-surface-soft: #f8faf7;
+  --color-brand: #205b47;
+  --color-brand-strong: #174b39;
+  --color-brand-soft: #eaf2eb;
+  --color-accent: #b48b3a;
+  --color-danger: #a33333;
+  --focus-ring: rgb(70 119 97 / 35%);
+  --focus-shadow: rgb(70 119 97 / 12%);
+  --shadow-card: 0 20px 60px rgb(34 54 44 / 8%);
+  --radius-card: 18px;
+
   font-family: 'DM Sans', 'Segoe UI', sans-serif;
-  color: #1c2925;
-  background: #f3f5f0;
+  color: var(--color-ink);
+  background: var(--color-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -20,7 +38,11 @@
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
+  background:
+    radial-gradient(42rem 30rem at 0% 0%, rgb(218 229 214 / 42%), transparent 75%),
+    var(--color-canvas);
 }
 
 button,
@@ -36,6 +58,12 @@ button:disabled {
   cursor: not-allowed;
 }
 
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -43,5 +71,15 @@ a {
 
 ::selection {
   color: #fff;
-  background: #276451;
+  background: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -1,24 +1,24 @@
 .join-card {
   padding: 39px;
-  border: 1px solid #e8ece6;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 20px 60px rgb(34 54 44 / 7%);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .card-kicker {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #9b7c3d;
-  font-size: 9px;
+  color: var(--color-accent);
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
 }
 
 .join-card h2 {
   margin: 15px 0 8px;
-  color: #20342c;
+  color: var(--color-ink);
   font-family: 'Manrope', sans-serif;
   font-size: 23px;
   font-weight: 700;
@@ -27,8 +27,8 @@
 
 .card-copy {
   margin: 0;
-  color: #849088;
-  font-size: 13px;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 
 .join-form {
@@ -39,8 +39,8 @@
 
 .join-form label {
   margin-bottom: 9px;
-  color: #41534a;
-  font-size: 12px;
+  color: var(--color-text);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -48,7 +48,7 @@
   height: 49px;
   padding: 0 14px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .join-form input::placeholder {
@@ -57,7 +57,7 @@
 
 .join-form input:focus {
   border-color: #6b9785;
-  box-shadow: 0 0 0 3px rgb(70 119 97 / 12%);
+  box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
 .primary-button {
@@ -69,8 +69,8 @@
   padding: 0 17px;
   border: 0;
   border-radius: 8px;
-  background: #205b47;
-  color: #fff;
+  background: var(--color-brand);
+  color: var(--color-surface);
   font-size: 13px;
   font-weight: 700;
   transition: background 160ms ease, transform 160ms ease;
@@ -78,7 +78,7 @@
 
 .primary-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: #174b39;
+  background: var(--color-brand-strong);
 }
 
 .primary-button:disabled {
@@ -93,13 +93,13 @@
 .privacy-note {
   margin: 20px 0 0;
   color: #9aa39c;
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
 }
 
 .form-error {
   margin: 9px 0 0;
-  color: #a33333;
+  color: var(--color-danger);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -112,7 +112,7 @@
 
 @media (max-width: 520px) {
   .join-card {
-    padding: 25px 21px;
+    padding: 23px 20px;
     border-radius: 14px;
   }
 

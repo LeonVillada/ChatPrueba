@@ -5,10 +5,10 @@
   min-height: 470px;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid #e1e7df;
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 20px 60px rgb(34 54 44 / 7%);
+  box-shadow: var(--shadow-card);
 }
 
 .chat-header {
@@ -17,7 +17,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 22px;
-  border-bottom: 1px solid #edf0ec;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .room-icon {
@@ -27,8 +27,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 12px;
-  background: #edf3ee;
-  color: #376a55;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
   font-family: 'Manrope', sans-serif;
   font-size: 21px;
   font-weight: 700;
@@ -41,9 +41,9 @@
 .room-heading h2 {
   overflow: hidden;
   margin: 0;
-  color: #2b3b33;
+  color: var(--color-ink);
   font-family: 'Manrope', sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -52,7 +52,7 @@
 .room-heading p {
   margin: 4px 0 0;
   color: #929b94;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .connection-status {
@@ -65,7 +65,7 @@
   border-radius: 20px;
   background: #f5f6f3;
   color: #7d8981;
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -73,7 +73,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #c99a46;
+  background: var(--color-accent);
 }
 
 .is-connected .status-dot {
@@ -84,29 +84,29 @@
 .logout-button {
   flex: 0 0 auto;
   padding: 8px 11px;
-  border: 1px solid #e3e9e2;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
   color: #6b776f;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   transition: border-color 140ms ease, background 140ms ease;
 }
 
 .logout-button:hover {
   border-color: #d3ded3;
-  background: #f7f9f6;
+  background: var(--color-surface-soft);
 }
 
 .logout-button:focus-visible {
-  outline: 3px solid rgb(70 119 97 / 30%);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
 .chat-error {
   margin: 0;
   padding: 0 18px 10px;
-  color: #a33333;
+  color: var(--color-danger);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -116,9 +116,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 11px 18px;
-  border-top: 1px solid #f1f3ef;
+  border-top: 1px solid var(--color-line);
   color: #9aa39c;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .chat-footer strong {
@@ -155,16 +155,16 @@
   .connection-status {
     gap: 5px;
     padding: 6px 8px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .logout-button {
     padding: 7px 9px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .chat-footer {
     padding: 10px;
-    font-size: 8px;
+    font-size: 9px;
   }
 }
