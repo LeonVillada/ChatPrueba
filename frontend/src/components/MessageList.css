@@ -15,7 +15,7 @@
 }
 
 .conversation-note span {
-  color: #a0aaa2;
+  color: var(--color-note);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -23,8 +23,30 @@
 
 .conversation-note p {
   margin: 5px 0 0;
-  color: #a8b0aa;
+  color: var(--color-hint);
   font-size: 12px;
+}
+
+.message-date-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.message-date-divider::before,
+.message-date-divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--color-line);
+  content: '';
+}
+
+.message-date-divider time {
+  text-align: center;
+  text-transform: capitalize;
 }
 
 .empty-state {
@@ -32,7 +54,7 @@
   flex: 1;
   place-content: center;
   gap: 10px;
-  color: #8a968e;
+  color: var(--color-faint);
   font-size: 14px;
   text-align: center;
 }
@@ -44,7 +66,7 @@
 }
 
 .empty-icon {
-  color: #b3934f;
+  color: var(--color-accent);
   font-size: 28px;
 }
 
@@ -65,15 +87,15 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #e9efe9;
-  color: #456a54;
+  background: var(--color-avatar);
+  color: var(--color-avatar-text);
   font-size: 10px;
   font-weight: 700;
 }
 
 .message-row-own .message-avatar {
-  background: #e9eee1;
-  color: #7d713e;
+  background: var(--color-avatar-own);
+  color: var(--color-avatar-own-text);
 }
 
 .message-content {
@@ -96,13 +118,13 @@
 }
 
 .message-meta strong {
-  color: #52635a;
+  color: var(--color-message-author);
   font-size: 12px;
   font-weight: 700;
 }
 
 .message-meta time {
-  color: #a6afa8;
+  color: var(--color-message-meta-soft);
   font-size: 11px;
 }
 
@@ -124,7 +146,7 @@
   margin-left: auto;
   border-radius: 14px 4px 14px 14px;
   background: var(--color-brand-soft);
-  color: #304e3e;
+  color: var(--color-message-own);
 }
 
 @media (max-width: 520px) {

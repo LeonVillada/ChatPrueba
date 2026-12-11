@@ -4,8 +4,8 @@
   "description": "",
   "main": "servidor.js",
   "scripts": {
-    "start": "node servidor.js",
-    "dev": "nodemon servidor.js"
+    "start": "node init && node servidor.js",
+    "dev": "node init && nodemon servidor.js"
   },
   "keywords": [],
   "author": "",
