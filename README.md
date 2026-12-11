@@ -11,6 +11,8 @@ y mensajes uso una base de datos compatible con MySQL.
 - Ingreso al chat con un nombre, sin correo ni contraseña.
 - Sala general con un historial de hasta 50 mensajes públicos.
 - Conversaciones privadas entre usuarios conectados.
+- Fechas completas agrupadas por día en el historial de mensajes.
+- Alternancia entre modo claro y oscuro, con preferencia guardada en el navegador.
 - Persistencia de usuarios de sesión y mensajes en la base de datos.
 - Interfaz adaptable a escritorio y móvil, con componentes separados por
   responsabilidad.
@@ -52,8 +54,10 @@ ChatPrueba/
 │   │   │   ├── MessageComposer.jsx/.css
 │   │   │   ├── MessageList.jsx/.css
 │   │   │   └── OnlineUsersPanel.jsx/.css
-│   │   ├── hooks/useChatSession.js # Estado de sesión y conexión en tiempo real
-│   │   ├── utils/chat.js           # Utilidades de mensajes
+│   │   ├── hooks/
+│   │   │   ├── useChatSession.js   # Estado de sesión y conexión en tiempo real
+│   │   │   └── useTheme.js         # Tema visual y preferencia guardada
+│   │   ├── utils/chat.js           # Formato, fechas y utilidades de mensajes
 │   │   ├── App.jsx                 # Composición de la página
 │   │   ├── App.css                 # Estilos del layout principal
 │   │   ├── index.css               # Estilos globales y tokens visuales
@@ -72,7 +76,8 @@ responsabilidad concreta. En `useChatSession.js` concentro la sesión y la
 comunicación con el servidor; en el backend separé rutas, controladores, modelos
 y sockets. Esta estructura me permite extender la interfaz o agregar lógica de
 servidor sin concentrar todo en un solo archivo. Los tokens visuales globales
-están en `frontend/src/index.css`.
+están en `frontend/src/index.css`, y `useTheme.js` guarda en el navegador la
+preferencia entre los modos claro y oscuro.
 
 Los archivos `.env` contienen configuración local y no se suben al repositorio.
 Tampoco versiono `node_modules/` ni el resultado generado en `dist/`.

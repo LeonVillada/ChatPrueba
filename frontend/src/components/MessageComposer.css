@@ -15,16 +15,16 @@
 }
 
 .composer input::placeholder {
-  color: #a4ada6;
+  color: var(--color-placeholder);
 }
 
 .composer input:focus {
-  border-color: #6b9785;
+  border-color: var(--color-status-border);
   box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
 .composer input:disabled {
-  background: #f2f3f0;
+  background: var(--color-surface-disabled);
 }
 
 .send-button {

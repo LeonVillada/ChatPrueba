@@ -7,7 +7,7 @@
   overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
@@ -51,7 +51,7 @@
 
 .room-heading p {
   margin: 4px 0 0;
-  color: #929b94;
+  color: var(--color-subtle);
   font-size: 12px;
 }
 
@@ -63,8 +63,8 @@
   margin-left: auto;
   padding: 7px 10px;
   border-radius: 20px;
-  background: #f5f6f3;
-  color: #7d8981;
+  background: var(--color-surface-control);
+  color: var(--color-status-muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -77,8 +77,8 @@
 }
 
 .is-connected .status-dot {
-  background: #4a9a70;
-  box-shadow: 0 0 0 3px #e6f2e9;
+  background: var(--color-online);
+  box-shadow: 0 0 0 3px var(--color-online-soft);
 }
 
 .logout-button {
@@ -87,14 +87,14 @@
   border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
-  color: #6b776f;
+  color: var(--color-muted);
   font-size: 11px;
   font-weight: 700;
   transition: border-color 140ms ease, background 140ms ease;
 }
 
 .logout-button:hover {
-  border-color: #d3ded3;
+  border-color: var(--color-line-strong);
   background: var(--color-surface-soft);
 }
 
@@ -117,12 +117,12 @@
   gap: 12px;
   padding: 11px 18px;
   border-top: 1px solid var(--color-line);
-  color: #9aa39c;
+  color: var(--color-subtle-strong);
   font-size: 11px;
 }
 
 .chat-footer strong {
-  color: #5a6e61;
+  color: var(--color-brand-deep);
   font-weight: 700;
 }
 

@@ -1,5 +1,10 @@
-import { useEffect, useRef } from 'react'
-import { formatearHora, obtenerIniciales } from '../utils/chat'
+import { Fragment, useEffect, useRef } from 'react'
+import {
+  formatearFechaCompleta,
+  formatearHora,
+  obtenerClaveDia,
+  obtenerIniciales,
+} from '../utils/chat'
 import './MessageList.css'
 
 export function MessageList({ cargando, conversacionPrivada, mensajes, usuario }) {
@@ -37,27 +42,40 @@ export function MessageList({ cargando, conversacionPrivada, mensajes, usuario }
         </div>
       )}
 
-      {mensajes.map((mensaje) => {
+      {mensajes.map((mensaje, index) => {
         const propio = Number(mensaje.usuario_id) === Number(usuario.id)
+        const claveDia = obtenerClaveDia(mensaje.fecha_envio)
+        const claveDiaAnterior =
+          index > 0
+            ? obtenerClaveDia(mensajes[index - 1].fecha_envio)
+            : null
 
         return (
-          <article
-            className={`message-row ${propio ? 'message-row-own' : ''}`}
-            key={mensaje.id}
-          >
-            <div className="message-avatar" aria-hidden="true">
-              {obtenerIniciales(mensaje.usuario_nombre || '?')}
-            </div>
-            <div className="message-content">
-              <div className="message-meta">
-                <strong>{propio ? 'Tú' : mensaje.usuario_nombre}</strong>
+          <Fragment key={mensaje.id}>
+            {claveDia && claveDia !== claveDiaAnterior && (
+              <div className="message-date-divider">
                 <time dateTime={mensaje.fecha_envio}>
-                  {formatearHora(mensaje.fecha_envio)}
+                  {formatearFechaCompleta(mensaje.fecha_envio)}
                 </time>
               </div>
-              <p className="message-bubble">{mensaje.contenido}</p>
-            </div>
-          </article>
+            )}
+            <article
+              className={`message-row ${propio ? 'message-row-own' : ''}`}
+            >
+              <div className="message-avatar" aria-hidden="true">
+                {obtenerIniciales(mensaje.usuario_nombre || '?')}
+              </div>
+              <div className="message-content">
+                <div className="message-meta">
+                  <strong>{propio ? 'Tú' : mensaje.usuario_nombre}</strong>
+                  <time dateTime={mensaje.fecha_envio}>
+                    {formatearHora(mensaje.fecha_envio)}
+                  </time>
+                </div>
+                <p className="message-bubble">{mensaje.contenido}</p>
+              </div>
+            </article>
+          </Fragment>
         )
       })}
 

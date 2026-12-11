@@ -52,11 +52,11 @@
 }
 
 .join-form input::placeholder {
-  color: #a4ada6;
+  color: var(--color-placeholder);
 }
 
 .join-form input:focus {
-  border-color: #6b9785;
+  border-color: var(--color-status-border);
   box-shadow: 0 0 0 3px var(--focus-shadow);
 }
 
@@ -92,7 +92,7 @@
 
 .privacy-note {
   margin: 20px 0 0;
-  color: #9aa39c;
+  color: var(--color-subtle-strong);
   font-size: 11px;
   text-align: center;
 }

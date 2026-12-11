@@ -3,7 +3,7 @@
   padding: 14px;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: rgb(255 255 255 / 78%);
+  background: var(--color-surface-panel);
 }
 
 .online-panel-heading {
@@ -15,7 +15,7 @@
 
 .online-panel-heading h2 {
   margin: 0;
-  color: #43584c;
+  color: var(--color-text-strong);
   font-size: 14px;
   font-weight: 700;
 }
@@ -26,8 +26,8 @@
   height: 22px;
   place-items: center;
   border-radius: 50%;
-  background: #eaf1ea;
-  color: #456b55;
+  background: var(--color-brand-counter);
+  color: var(--color-brand-text);
   font-size: 11px;
   font-weight: 700;
 }
@@ -68,15 +68,15 @@
 
 .contact-avatar.general-avatar {
   border-radius: 9px;
-  background: #e8f0e9;
-  color: #376a55;
+  background: var(--color-brand-icon);
+  color: var(--color-brand-deep);
   font-family: 'Manrope', sans-serif;
   font-size: 17px;
 }
 
 .online-user-self {
   margin-bottom: 4px;
-  background: #fafbf9;
+  background: var(--color-surface-self);
 }
 
 .contact-avatar {
@@ -86,8 +86,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: 50%;
-  background: #e9efe9;
-  color: #456a54;
+  background: var(--color-avatar);
+  color: var(--color-avatar-text);
   font-size: 10px;
   font-weight: 700;
 }
@@ -108,13 +108,13 @@
 }
 
 .contact-details strong {
-  color: #40544a;
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 700;
 }
 
 .contact-details > span {
-  color: #929e95;
+  color: var(--color-subtle);
   font-size: 11px;
 }
 
@@ -123,8 +123,8 @@
   height: 7px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: #4a9a70;
-  box-shadow: 0 0 0 3px #e6f2e9;
+  background: var(--color-online);
+  box-shadow: 0 0 0 3px var(--color-online-soft);
 }
 
 .unread-badge {
@@ -134,7 +134,7 @@
   place-items: center;
   padding: 0 5px;
   border-radius: 10px;
-  background: #b48b3a;
+  background: var(--color-accent);
   color: var(--color-surface);
   font-size: 10px;
   font-weight: 700;
@@ -142,7 +142,7 @@
 
 .no-contacts {
   margin: 8px 3px 2px;
-  color: #89958c;
+  color: var(--color-quiet);
   font-size: 12px;
   line-height: 1.6;
 }

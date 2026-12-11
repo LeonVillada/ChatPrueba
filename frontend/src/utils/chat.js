@@ -33,3 +33,28 @@ export function formatearHora(fecha) {
     minute: '2-digit',
   }).format(valor)
 }
+
+export function formatearFechaCompleta(fecha) {
+  const valor = new Date(fecha)
+
+  if (Number.isNaN(valor.getTime())) {
+    return ''
+  }
+
+  return new Intl.DateTimeFormat('es-CO', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(valor)
+}
+
+export function obtenerClaveDia(fecha) {
+  const valor = new Date(fecha)
+
+  if (Number.isNaN(valor.getTime())) {
+    return ''
+  }
+
+  return `${valor.getFullYear()}-${valor.getMonth()}-${valor.getDate()}`
+}
